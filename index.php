@@ -1,79 +1,106 @@
 <?php
-// index.php — página principal com Busca e Paginação
+// index.php — O ROTEADOR CENTRAL DA APLICAÇÃO
 
-require_once "config.php";    
-include      "cabecalho.php"; 
-include_once "funcoes.php";   
+// 1. Inicializa o banco de dados único através da nova estrutura
+$pdo = require_once 'config/database.php';
 
-// Captura os dados da URL (GET) com valores padrão caso estejam vazios
-$busca  = $_GET['busca'] ?? '';
-$pagina = filter_input(INPUT_GET, 'pagina', FILTER_VALIDATE_INT);
-if (!$pagina || $pagina < 1) {
-    $pagina = 1;
+// 2. Captura os parâmetros de rotas da URL
+$modulo = $_GET['modulo'] ?? 'contatos';
+$acao   = $_GET['acao'] ?? 'listar';
+
+// 3. Gerenciador Prévio de Exclusão (Evita problemas de cabeçalho enviados)
+if ($acao === 'excluir') {
+    $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+    if ($id > 0) {
+        switch ($modulo) {
+            case 'contatos':
+                require_once 'models/contato.php';
+                require_once 'models/ContatoDAO.php';
+                (new ContatoDAO($pdo))->excluir($id);
+                header('Location: index.php?modulo=contatos');
+                exit;
+            case 'clientes':
+                require_once 'models/Clientes.php';
+                require_once 'models/ClientesDAO.php';
+                (new ClientesDAO($pdo))->excluir($id);
+                header('Location: index.php?modulo=clientes');
+                exit;
+            case 'produtos':
+                require_once 'models/Produtos.php';
+                require_once 'models/ProdutosDAO.php';
+                (new ProdutosDAO($pdo))->excluir($id);
+                header('Location: index.php?modulo=produtos');
+                exit;
+        }
+    }
 }
 
-$porPagina = 5; // Definimos 5 para facilitar a visualização dos testes de paginação
+// Carrega o topo visual unificado com CSS
+include 'views/cabecalho.php';
 
-// Puxa os dados filtrados e paginados
-$contatos      = obterContatos($pdo, $busca, $pagina, $porPagina);
-$totalContatos = contarContatos($pdo, $busca);
-
-// Calcula a quantidade total de páginas necessárias (arredondado para cima)
-$totalPaginas  = ceil($totalContatos / $porPagina);
-if ($totalPaginas < 1) {
-    $totalPaginas = 1;
-}
-?>
-
-<h2>Lista de Contatos</h2>
-
-<div style="margin-top: 15px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+// 4. Roteamento de telas por Módulo (Cadastro e Listagem)
+switch ($modulo) {
     
-    <form method="GET" action="" style="display: flex; gap: 10px; width: 60%;">
-        <input type="text" name="busca" value="<?php echo htmlspecialchars($busca); ?>" placeholder="Pesquisar por nome ou e-mail..." style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; flex-grow: 1;">
-        <button type="submit" style="background-color: #007BFF; color: white; border: none; padding: 8px 15px; border-radius: 4px; font-weight: bold; cursor: pointer;">Buscar</button>
-        <?php if (!empty($busca)): ?>
-            <a href="index.php" style="background-color: #6C757D; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-weight: bold;">Limpar</a>
-        <?php endif; ?>
-    </form>
+    case 'contatos':
+        require_once 'models/contato.php';
+        require_once 'models/ContatoDAO.php';
+        $dao = new ContatoDAO($pdo);
 
-    <div>
-        <a href="cadastro_contato.php" style="display: inline-block; background-color: #28A745; color: white; padding: 10px 15px; text-decoration: none; border-radius: 4px; font-weight: bold;">+ Novo Contato</a>
-    </div>
-</div>
-
-<?php
-// Renderiza a tabela HTML com os contatos da página atual
-exibirTabelaContatos($contatos);
-?>
-
-<div style="margin-top: 20px; text-align: center; font-family: Arial, sans-serif;">
-    <div style="display: inline-block; gap: 5px;">
+        if ($acao === 'cadastrar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+            $novo = new Contato(trim($_POST['nome']), trim($_POST['email']), trim($_POST['telefone']));
+            $dao->inserir($novo);
+            header('Location: index.php?modulo=contatos');
+            exit;
+        }
         
-        <?php if ($pagina > 1): ?>
-            <a href="?busca=<?php echo urlencode($busca); ?>&pagina=<?php echo $pagina - 1; ?>" style="padding: 6px 12px; border: 1px solid #ccc; text-decoration: none; color: #007BFF; border-radius: 4px; margin-right: 3px;">&laquo; Anterior</a>
-        <?php else: ?>
-            <span style="padding: 6px 12px; border: 1px solid #ddd; color: #ccc; border-radius: 4px; margin-right: 3px;">&laquo; Anterior</span>
-        <?php endif; ?>
+        $contatos = $dao->listarTodos();
+        include ($acao === 'cadastrar') ? 'views/contatos/form.php' : 'views/contatos/lista.php';
+        break;
 
-        <?php for ($i = 1; $i <= $totalPaginas; $i++): ?>
-            <?php if ($i === $pagina): ?>
-                <span style="padding: 6px 12px; border: 1px solid #007BFF; background-color: #007BFF; color: white; font-weight: bold; border-radius: 4px; margin-right: 3px;"><?php echo $i; ?></span>
-            <?php else: ?>
-                <a href="?busca=<?php echo urlencode($busca); ?>&pagina=<?php echo $i; ?>" style="padding: 6px 12px; border: 1px solid #ccc; text-decoration: none; color: #007BFF; border-radius: 4px; margin-right: 3px;"><?php echo $i; ?></a>
-            <?php endif; ?>
-        <?php endfor; ?>
+    case 'clientes':
+        require_once 'models/Clientes.php';
+        require_once 'models/ClientesDAO.php';
+        $dao = new ClientesDAO($pdo);
 
-        <?php if ($pagina < $totalPaginas): ?>
-            <a href="?busca=<?php echo urlencode($busca); ?>&pagina=<?php echo $pagina + 1; ?>" style="padding: 6px 12px; border: 1px solid #ccc; text-decoration: none; color: #007BFF; border-radius: 4px;">Próximo &raquo;</a>
-        <?php else: ?>
-            <span style="padding: 6px 12px; border: 1px solid #ddd; color: #ccc; border-radius: 4px;">Próximo &raquo;</span>
-        <?php endif; ?>
+        if ($acao === 'cadastrar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+            $novo = new Cliente(trim($_POST['nome']), trim($_POST['email']), trim($_POST['telefone']));
+            $dao->inserir($novo);
+            header('Location: index.php?modulo=clientes');
+            exit;
+        }
 
-    </div>
-    <p style="font-size: 0.9rem; color: #666; margin-top: 10px;">Mostrando página <?php echo $pagina; ?> de <?php echo $totalPaginas; ?> (Total de registros encontrados: <?php echo $totalContatos; ?>)</p>
-</div>
+        $clientes = $dao->listarTodos();
+        include ($acao === 'cadastrar') ? 'views/clientes/form.php' : 'views/clientes/lista.php';
+        break;
 
-<?php
-include "rodape.php";
-?>
+    case 'produtos':
+        require_once 'models/Produtos.php';
+        require_once 'models/ProdutosDAO.php';
+        $dao = new ProdutosDAO($pdo);
+
+        if ($acao === 'cadastrar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+            $nomeImagem = '';
+            
+            if (!empty($_FILES['imagem']['name'])) {
+                $extensao = pathinfo($_FILES['imagem']['name'], PATHINFO_EXTENSION);
+                $nomeImagem = uniqid() . '.' . $extensao;
+                
+                if (!is_dir('uploads')) {
+                    mkdir('uploads', 0777, true);
+                }
+                move_uploaded_file($_FILES['imagem']['tmp_name'], 'uploads/' . $nomeImagem);
+            }
+
+            $novo = new Produto(trim($_POST['nome']), (float)$_POST['preco'], $nomeImagem);
+            $dao->inserir($novo);
+            header('Location: index.php?modulo=produtos');
+            exit;
+        }
+
+        $produtos = $dao->listarTodos();
+        include ($acao === 'cadastrar') ? 'views/produtos/form.php' : 'views/produtos/lista.php';
+        break;
+}
+
+// Carrega o rodapé único com o JavaScript do Modo Escuro ativo
+include 'views/rodape.php';
