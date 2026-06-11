@@ -1,5 +1,4 @@
 <?php
-// cadastro_produto.php — Cadastro de Produtos com upload
 require_once "config.php";
 
 $mensagem_erro = "";
@@ -8,10 +7,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nome      = trim($_POST['nome'] ?? '');
     $descricao = trim($_POST['descricao'] ?? '');
     
-    // Substitui a vírgula por ponto caso o usuário digite no padrão brasileiro (ex: 29,90 -> 29.90)
     $preco     = str_replace(',', '.', trim($_POST['preco'] ?? ''));
     $estoque   = trim($_POST['estoque'] ?? '');
-    $nomeArquivoSalvo = null; // Começa vazio se não enviarem foto
+    $nomeArquivoSalvo = null; 
 
     // TAREFA 38: Validações numéricas e de campos obrigatórios
     if (empty($nome) || $preco === '' || $estoque === '') {
@@ -29,15 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!in_array(strtolower($extensao), $permitidos)) {
                 $mensagem_erro = 'Tipo de imagem não permitido! Use apenas: JPG, JPEG, PNG ou WEBP.';
             } else {
-                // Segurança: Gera um nome único aleatório para evitar conflito ou códigos maliciosos
                 $nomeArquivoSalvo = uniqid('prod_') . '.' . $extensao;
                 
-                // Move o arquivo temporário para a nossa pasta real 'uploads/'
                 move_uploaded_file($_FILES['imagem']['tmp_name'], 'uploads/' . $nomeArquivoSalvo);
             }
         }
 
-        // Se não houver erro de validação ou de imagem até aqui, grava no banco
         if (empty($mensagem_erro)) {
             $stmt = $pdo->prepare('INSERT INTO produtos (nome, descricao, preco, estoque, imagem) VALUES (?, ?, ?, ?, ?)');
             $stmt->execute([$nome, $descricao, $preco, $estoque, $nomeArquivoSalvo]);

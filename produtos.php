@@ -1,5 +1,4 @@
 <?php
-// produtos.php — Listagem de Produtos
 require_once "config.php";
 include      "cabecalho.php";
 require_once "funcoes_produtos.php";

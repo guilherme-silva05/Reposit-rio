@@ -1,5 +1,4 @@
 <?php
-// excluir_cliente.php — Exclusão Segura de Cliente
 require_once "config.php";
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);

@@ -1,6 +1,5 @@
 <?php
-// models/ClientesDAO.php
-require_once __DIR__ . '/Clientes.php'; // CORRIGIDO: Agora aponta para o plural correto!
+require_once __DIR__ . '/Clientes.php'; 
 
 class ClientesDAO {
     private PDO $pdo;
@@ -37,7 +36,6 @@ class ClientesDAO {
         }
     }
 
-    // NOVA FUNÇÃO: Executa a exclusão de clientes no banco
     public function excluir(int $id): bool {
         try {
             $stmt = $this->pdo->prepare("DELETE FROM clientes WHERE id = ?");

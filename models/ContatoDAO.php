@@ -1,5 +1,4 @@
 <?php
-// models/ContatoDAO.php
 require_once __DIR__ . '/contato.php';
 
 class ContatoDAO {
@@ -37,7 +36,6 @@ class ContatoDAO {
         }
     }
 
-    // NOVA FUNÇÃO: Executa a exclusão de contatos no banco
     public function excluir(int $id): bool {
         try {
             $stmt = $this->pdo->prepare("DELETE FROM contatos WHERE id = ?");

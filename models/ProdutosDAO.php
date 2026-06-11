@@ -16,7 +16,7 @@ class ProdutosDAO {
 
             $lista = [];
             foreach ($linhas as $linha) {
-                // CORRIGIDO: O "?? ''" garante que se a imagem for NULL, ela vira uma string vazia
+               
                 $lista[] = new Produto(
                     $linha['nome'], 
                     (float)$linha['preco'], 

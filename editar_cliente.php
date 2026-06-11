@@ -1,11 +1,9 @@
 <?php
-// editar_cliente.php — Edição de Cliente
 require_once "config.php";
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id) { die("ID inválido."); }
 
-// Busca os dados do cliente para pré-preenchimento
 $stmt = $pdo->prepare('SELECT * FROM clientes WHERE id = ?');
 $stmt->execute([$id]);
 $cliente = $stmt->fetch();

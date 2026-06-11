@@ -17,7 +17,7 @@ CREATE TABLE contatos (
 CREATE TABLE clientes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
-    cpf VARCHAR(14) NOT NULL UNIQUE, -- Não permite CPFs repetidos
+    cpf VARCHAR(14) NOT NULL UNIQUE, 
     email VARCHAR(100),
     telefone VARCHAR(14),
     endereco VARCHAR(255),

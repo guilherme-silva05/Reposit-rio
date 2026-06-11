@@ -1,14 +1,10 @@
 <?php
-// index.php — O ROTEADOR CENTRAL DA APLICAÇÃO
 
-// 1. Inicializa o banco de dados único através da nova estrutura
 $pdo = require_once 'config/database.php';
 
-// 2. Captura os parâmetros de rotas da URL
 $modulo = $_GET['modulo'] ?? 'contatos';
 $acao   = $_GET['acao'] ?? 'listar';
 
-// 3. Gerenciador Prévio de Exclusão (Evita problemas de cabeçalho enviados)
 if ($acao === 'excluir') {
     $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
     if ($id > 0) {
@@ -35,10 +31,8 @@ if ($acao === 'excluir') {
     }
 }
 
-// Carrega o topo visual unificado com CSS
 include 'views/cabecalho.php';
 
-// 4. Roteamento de telas por Módulo (Cadastro e Listagem)
 switch ($modulo) {
     
     case 'contatos':
@@ -102,5 +96,4 @@ switch ($modulo) {
         break;
 }
 
-// Carrega o rodapé único com o JavaScript do Modo Escuro ativo
 include 'views/rodape.php';

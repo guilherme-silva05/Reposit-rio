@@ -15,13 +15,13 @@
     <script>
         const btnTheme = document.getElementById('toggle-theme');
         
-        // Verifica se o usuário já tinha uma preferência salva anteriormente
+     
         if (localStorage.getItem('theme') === 'dark') {
             document.body.classList.add('dark-mode');
             btnTheme.textContent = 'Modo Claro';
         }
 
-        // Evento de clique no botão do navbar
+       
         btnTheme.addEventListener('click', () => {
             document.body.classList.toggle('dark-mode');
             

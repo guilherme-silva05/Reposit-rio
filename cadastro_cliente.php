@@ -1,5 +1,4 @@
 <?php
-// cadastro_cliente.php — Cadastro de Clientes
 require_once "config.php";
 
 $mensagem_erro = "";
@@ -11,27 +10,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $telefone = trim($_POST['telefone'] ?? '');
     $endereco = trim($_POST['endereco'] ?? '');
 
-    // Validação de obrigatoriedade
     if (empty($nome) || empty($cpf)) {
         $mensagem_erro = "Os campos Nome e CPF são obrigatórios!";
     } 
-    // TAREFA 29: Validação simples de tamanho e formato do CPF (exatamente 14 caracteres)
     elseif (strlen($cpf) !== 14) {
         $mensagem_erro = "Formato de CPF inválido! Use a máscara: 000.000.000-00";
     } 
     else {
         try {
-            // Prepared statements contra SQL Injection
             $stmt = $pdo->prepare('INSERT INTO clientes (nome, cpf, email, telephone, endereco) VALUES (?, ?, ?, ?, ?)');
             
-            // ATENÇÃO: se no seu banco a coluna estiver em português como "telefone", mude abaixo:
             $stmt = $pdo->prepare('INSERT INTO clientes (nome, cpf, email, telefone, endereco) VALUES (?, ?, ?, ?, ?)');
             $stmt->execute([$nome, $cpf, $email, $telefone, $endereco]);
 
             header('Location: clientes.php');
             exit;
         } catch (PDOException $e) {
-            // Como o CPF é UNIQUE, se tentar cadastrar um repetido, cairá aqui
             if ($e->getCode() == 23000) {
                 $mensagem_erro = "Erro: Este CPF já está cadastrado no sistema!";
             } else {

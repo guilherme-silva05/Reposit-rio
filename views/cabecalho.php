@@ -9,7 +9,6 @@
         th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
         th { background-color: #eee; }
 
-        /* Estilos do Navbar */
         .navbar { display: flex; justify-content: space-between; align-items: center; background-color: #007BFF; color: white; padding: 10px 20px; border-radius: 4px; }
         .navbar .logo { font-weight: bold; font-size: 1.2rem; }
         .navbar .menu-links a { color: white; text-decoration: none; margin-right: 15px; font-weight: bold; }
@@ -18,7 +17,7 @@
         .btn-theme { background-color: #fff; color: #333; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-weight: bold; transition: background-color 0.2s; }
         .btn-theme:hover { background-color: #ddd; }
 
-        /* Estilos do Modo Escuro (Dark Mode) */
+       
         body.dark-mode { background-color: #121212; color:rgb(255, 255, 255); }
         body.dark-mode th { background-color: #333; color: #fff; border-color: #555; }
         body.dark-mode td { border-color: #444; }

@@ -1,11 +1,10 @@
 <?php
-// models/Produtos.php
 
 class Produto {
     private ?int $id;
     private string $nome;
     private float $preco;
-    private ?string $imagem; // O "?" permite que o valor seja nulo (NULL)
+    private ?string $imagem; 
 
     public function __construct(string $nome, float $preco, ?string $imagem = '', ?int $id = null) {
         $this->nome   = $nome;
